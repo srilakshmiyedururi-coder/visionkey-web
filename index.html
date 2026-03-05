@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>VisionKey - AI Hands Free Control</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- MediaPipe CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: linear-gradient(135deg,#ff512f,#dd2476);
+      font-family: Arial;
+      text-align: center;
+      color: white;
+    }
+
+    h1 {
+      margin-top: 20px;
+    }
+
+    video {
+      display: none;
+    }
+
+    #cursor {
+      width: 20px;
+      height: 20px;
+      background: cyan;
+      border-radius: 50%;
+      position: absolute;
+      pointer-events: none;
+      box-shadow: 0 0 15px cyan;
+    }
+
+    .buttons {
+      margin-top: 200px;
+    }
+
+    button {
+      padding: 20px 40px;
+      margin: 20px;
+      font-size: 20px;
+      border-radius: 20px;
+      border: none;
+      background: black;
+      color: cyan;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: cyan;
+      color: black;
+    }
+
+    #status {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      background: rgba(0,0,0,0.7);
+      padding: 15px;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+
+    #popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%,-50%);
+      background: black;
+      padding: 30px;
+      border-radius: 15px;
+      display: none;
+      font-size: 22px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>VisionKey - AI Hands Free Control</h1>
+
+<div id="status">
+  AI Status: Active<br>
+  Face: No<br>
+  Hover: No
+</div>
+
+<div id="popup"></div>
+
+<video id="video" autoplay></video>
+<div id="cursor"></div>
+
+<div class="buttons">
+  <button id="helpBtn">HELP 🚨</button>
+  <button id="yesBtn">YES 👍</button>
+  <button id="noBtn">NO 👎</button>
+</div>
+
+<script>
+const video = document.getElementById("video");
+const cursor = document.getElementById("cursor");
+const statusBox = document.getElementById("status");
+const popup = document.getElementById("popup");
+
+let prevX = window.innerWidth/2;
+let prevY = window.innerHeight/2;
+let hoverTimer = null;
+let currentHover = null;
+
+function showPopup(text){
+  popup.innerText = text;
+  popup.style.display = "block";
+  setTimeout(()=>{ popup.style.display="none"; },3000);
+}
+
+function smoothMove(newX,newY){
+  let smoothX = prevX + (newX-prevX)*0.2;
+  let smoothY = prevY + (newY-prevY)*0.2;
+
+  cursor.style.left = smoothX+"px";
+  cursor.style.top = smoothY+"px";
+
+  prevX = smoothX;
+  prevY = smoothY;
+
+  checkHoverTarget(smoothX,smoothY);
+}
+
+function checkHoverTarget(x,y){
+  const element = document.elementFromPoint(x,y);
+
+  if(element && element.tagName==="BUTTON"){
+    if(currentHover !== element){
+      clearTimeout(hoverTimer);
+      currentHover = element;
+      statusBox.innerHTML="AI Status: Active<br>Face: Yes<br>Hover: Yes";
+      hoverTimer = setTimeout(()=>{
+        element.click();
+      },2000);
+    }
+  } else {
+    clearTimeout(hoverTimer);
+    currentHover = null;
+    statusBox.innerHTML="AI Status: Active<br>Face: Yes<br>Hover: No";
+  }
+}
+
+document.getElementById("helpBtn").onclick = ()=>{
+  showPopup("🚨 Emergency Mode Activated!");
+}
+
+document.getElementById("yesBtn").onclick = ()=>{
+  showPopup("👍 YES Selected");
+}
+
+document.getElementById("noBtn").onclick = ()=>{
+  showPopup("👎 NO Selected");
+}
+
+const faceMesh = new FaceMesh({
+  locateFile: (file)=>{
+    return `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`;
+  }
+});
+
+faceMesh.setOptions({
+  maxNumFaces:1,
+  refineLandmarks:true,
+  minDetectionConfidence:0.5,
+  minTrackingConfidence:0.5
+});
+
+faceMesh.onResults(results=>{
+  if(results.multiFaceLandmarks.length>0){
+    const landmarks = results.multiFaceLandmarks[0];
+
+    let nose = landmarks[1];
+
+    let x = nose.x * window.innerWidth;
+    let y = nose.y * window.innerHeight;
+
+    smoothMove(x,y);
+
+    statusBox.innerHTML="AI Status: Active<br>Face: Yes<br>Hover: No";
+  } else {
+    statusBox.innerHTML="AI Status: Active<br>Face: No<br>Hover: No";
+  }
+});
+
+const camera = new Camera(video,{
+  onFrame: async()=>{
+    await faceMesh.send({image:video});
+  },
+  width:640,
+  height:480
+});
+
+camera.start();
+</script>
+
+</body>
+</html>
