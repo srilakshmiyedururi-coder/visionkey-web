@@ -1,0 +1,50 @@
+<html>
+<head>
+<script>
+function fact(n){
+    let f=1;
+    for(let i=1;i<=n;i++) f*=i;
+    document.write("Factorial = "+f+"<br>");
+}
+
+function fib(n){
+    let a=0,b=1;
+    document.write("Fibonacci: ");
+    for(let i=0;i<n;i++){
+        document.write(a+" ");
+        let t=a+b; a=b; b=t;
+    }
+    document.write("<br>");
+}
+
+function prime(n){
+    document.write("Prime: ");
+    for(let i=2;i<=n;i++){
+        let c=0;
+        for(let j=1;j<=i;j++){
+            if(i%j==0) c++;
+        }
+        if(c==2) document.write(i+" ");
+    }
+    document.write("<br>");
+}
+
+function pal(n){
+    let r=n.split("").reverse().join("");
+    if(n==r)
+        document.write("Palindrome<br>");
+    else
+        document.write("Not Palindrome<br>");
+}
+</script>
+</head>
+
+<body>
+<script>
+fact(5);
+fib(5);
+prime(10);
+pal("121");
+</script>
+</body>
+</html>

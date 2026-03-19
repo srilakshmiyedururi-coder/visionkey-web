@@ -1,0 +1,39 @@
+<html>
+<head>
+<script>
+function check(){
+    let n=document.getElementById("name").value;
+    let m=document.getElementById("mob").value;
+    let e=document.getElementById("email").value;
+
+    if(!/^[A-Za-z][A-Za-z0-9]{5,}$/.test(n)){
+        document.write("Invalid Name");
+        return false;
+    }
+
+    if(!/^[0-9]{10}$/.test(m)){
+        document.write("Invalid Mobile");
+        return false;
+    }
+
+    if(!/^\w+@\w+\.\w+$/.test(e)){
+        document.write("Invalid Email");
+        return false;
+    }
+
+    document.write("Registration Successful");
+    return false;
+}
+</script>
+</head>
+
+<body>
+<form onsubmit="return check()">
+Name: <input id="name"><br><br>
+Mobile: <input id="mob"><br><br>
+Email: <input id="email"><br><br>
+
+<input type="submit" value="Register">
+</form>
+</body>
+</html>
